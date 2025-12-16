@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>停车场监控系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* 主页面样式 */
+        #main-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: opacity 0.5s ease;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #00b4db, #0083b0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .subtitle {
+            color: #a0c8e0;
+            font-size: 1.3rem;
+            margin-bottom: 50px;
+            line-height: 1.6;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .parking-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .parking-card {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            text-align: left;
+        }
+        
+        .parking-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+        
+        .card-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-title {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .card-subtitle {
+            color: #a0c8e0;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-content {
+            padding: 30px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .info-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+        }
+        
+        .info-item i {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #a0c8e0;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .camera-list {
+            margin-top: 20px;
+        }
+        
+        .camera-list h3 {
+            color: #00b4db;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .camera-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .camera-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .camera-item:hover {
+            background: rgba(0, 180, 219, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .camera-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        
+        .camera-header i {
+            color: #4CAF50;
+            font-size: 1.2rem;
+        }
+        
+        .camera-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .camera-sn {
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #a0c8e0;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 6px;
+            text-align: center;
+            word-break: break-all;
+        }
+        
+        .card-footer {
+            padding: 25px 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .monitor-btn {
+            background: linear-gradient(to right, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 18px 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+        }
+        
+        .monitor-btn:hover {
+            background: linear-gradient(to right, #45a049, #3d8b40);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(76, 175, 80, 0.4);
+        }
+        
+        /* 旺庄电信停车场特殊样式 */
+        .wangzhuang-card .card-header {
+            background: linear-gradient(to right, rgba(255, 126, 95, 0.8), rgba(254, 180, 123, 0.8));
+        }
+        
+        .wangzhuang-card .card-title {
+            color: #fff;
+        }
+        
+        .wangzhuang-card .info-item i {
+            color: #ff7e5f;
+        }
+        
+        .wangzhuang-card .camera-list h3 {
+            color: #ff7e5f;
+        }
+        
+        .wangzhuang-card .camera-item:hover {
+            background: rgba(255, 126, 95, 0.2);
+        }
+        
+        .wangzhuang-card .monitor-btn {
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+        }
+        
+        .wangzhuang-card .monitor-btn:hover {
+            background: linear-gradient(to right, #feb47b, #ff7e5f);
+        }
+        
+        /* 长江俱乐部停车场特殊样式 */
+        .changjiang-card .card-header {
+            background: linear-gradient(to right, rgba(0, 131, 176, 0.8), rgba(0, 180, 219, 0.8));
+        }
+        
+        .changjiang-card .card-title {
+            color: #fff;
+        }
+        
+        .changjiang-card .info-item i {
+            color: #00b4db;
+        }
+        
+        .changjiang-card .camera-list h3 {
+            color: #00b4db;
+        }
+        
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #a0c8e0;
+            font-size: 0.95rem;
+            padding: 20px;
+            width: 100%;
+        }
+        
+        .system-status {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        @media (max-width: 1100px) {
+            .parking-grid {
+                grid-template-columns: 1fr;
+                max-width: 600px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .card-content {
+                padding: 20px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .camera-items {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 监控页面样式 */
+        .monitoring-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .monitoring-header {
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        
+        .monitoring-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .monitoring-back-btn {
+            background: linear-gradient(to right, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .monitoring-back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .monitoring-h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .monitoring-subtitle {
+            color: #a0a0c0;
+            font-size: 1rem;
+        }
+        
+        .monitoring-parking-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 8px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        /* 自动刷新状态样式 */
+        .auto-refresh-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            background-color: rgba(52, 152, 219, 0.2);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .refresh-timer {
+            font-weight: bold;
+            color: #3498db;
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        .refresh-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .refresh-control-btn {
+            background-color: rgba(52, 152, 219, 0.7);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-control-btn:hover {
+            background-color: rgba(52, 152, 219, 1);
+        }
+        
+        .monitoring-container {
+            flex: 1;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .monitoring-grid-container {
+            display: grid;
+            gap: 15px;
+            height: calc(100vh - 250px);
+        }
+        
+        .monitoring-video-item {
+            background-color: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        .monitoring-video-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+        }
+        
+        .monitoring-video-header {
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .monitoring-video-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .monitoring-serial-number {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        
+        .monitoring-video-frame {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .monitoring-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: #000;
+        }
+        
+        .monitoring-loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 5;
+        }
+        
+        .monitoring-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .monitoring-video-controls {
+            padding: 12px 20px;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .monitoring-control-btn {
+            background-color: rgba(0, 180, 219, 0.7);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .monitoring-control-btn:hover {
+            background-color: rgba(0, 180, 219, 1);
+            transform: translateY(-2px);
+        }
+        
+        .monitoring-fullscreen-btn {
+            background-color: rgba(255, 165, 0, 0.7);
+        }
+        
+        .monitoring-fullscreen-btn:hover {
+            background-color: rgba(255, 165, 0, 1);
+        }
+        
+        .monitoring-status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .monitoring-status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+        
+        .monitoring-footer {
+            text-align: center;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #a0a0c0;
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+        
+        /* 旺庄电信监控页面特殊样式 */
+        .wangzhuang-monitoring .monitoring-h1 {
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .wangzhuang-monitoring .monitoring-parking-info {
+            background-color: rgba(255, 126, 95, 0.2);
+        }
+        
+        .wangzhuang-monitoring .monitoring-video-header {
+            background: linear-gradient(to right, rgba(255, 126, 95, 0.8), rgba(254, 180, 123, 0.8));
+        }
+        
+        .wangzhuang-monitoring .monitoring-spinner {
+            border-left-color: #ff7e5f;
+        }
+        
+        .wangzhuang-monitoring .monitoring-control-btn {
+            background-color: rgba(255, 126, 95, 0.7);
+        }
+        
+        .wangzhuang-monitoring .monitoring-control-btn:hover {
+            background-color: rgba(255, 126, 95, 1);
+        }
+        
+        /* 长江俱乐部监控页面特殊样式 */
+        .changjiang-monitoring .monitoring-h1 {
+            background: linear-gradient(to right, #00b4db, #0083b0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .changjiang-monitoring .monitoring-parking-info {
+            background-color: rgba(0, 180, 219, 0.2);
+        }
+        
+        .changjiang-monitoring .monitoring-video-header {
+            background: linear-gradient(to right, rgba(0, 131, 176, 0.8), rgba(0, 180, 219, 0.8));
+        }
+        
+        .changjiang-monitoring .monitoring-spinner {
+            border-left-color: #00b4db;
+        }
+        
+        @media (max-width: 768px) {
+            .monitoring-grid-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .monitoring-header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .monitoring-h1 {
+                font-size: 1.6rem;
+            }
+            
+            .monitoring-grid-container {
+                height: calc(100vh - 280px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 主页面 -->
+    <div id="main-page">
+        <div class="container">
+            <h1><i class="fas fa-parking"></i> 停车场监控系统</h1>
+            
+            <p class="subtitle">选择停车场进入实时监控画面，查看出入口实时状况，保障停车安全与秩序</p>
+            
+            <div class="parking-grid">
+                <!-- 长江俱乐部停车场 -->
+                <div class="parking-card changjiang-card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-car"></i>
+                            长江路沿线-长江俱乐部停车场
+                        </h2>
+                        <div class="card-subtitle">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>位置：长江路与黄河路交叉口</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <i class="fas fa-video"></i>
+                                <div class="info-label">摄像头数量</div>
+                                <div class="info-value">4个</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <i class="fas fa-door-closed"></i>
+                                <div class="info-label">入口数量</div>
+                                <div class="info-value">2个</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <i class="fas fa-door-open"></i>
+                                <div class="info-label">出口数量</div>
+                                <div class="info-value">2个</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <i class="fas fa-shield-alt"></i>
+                                <div class="info-label">监控状态</div>
+                                <div class="info-value">正常运行</div>
+                            </div>
+                        </div>
+                        
+                        <div class="camera-list">
+                            <h3><i class="fas fa-camera"></i> 摄像头列表</h3>
+                            <div class="camera-items">
+                                <div class="camera-item">
+                                    <div class="camera-header">
+                                        <i class="fas fa-door-closed"></i>
+                                        <span class="camera-name">北段入口</span>
+                                    </div>
+                                    <div class="camera-sn">09K3800202405774</div>
+                                </div>
+                                
+                                <div class="camera-item">
+                                    <div class="camera-header">
+                                        <i class="fas fa-door-open"></i>
+                                        <span class="camera-name">北段出口</span>
+                                    </div>
+                                    <div class="camera-sn">22K4200202431926</div>
+                                </div>
+                                
+                                <div class="camera-item">
+                                    <div class="camera-header">
+                                        <i class="fas fa-door-closed"></i>
+                                        <span class="camera-name">南段入口</span>
+                                    </div>
+                                    <div class="camera-sn">22K4200202431648</div>
+                                </div>
+                                
+                                <div class="camera-item">
+                                    <div class="camera-header">
+                                        <i class="fas fa-door-open"></i>
+                                        <span class="camera-name">南段出口</span>
+                                    </div>
+                                    <div class="camera-sn">22K4200202431645</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <button class="monitor-btn" onclick="showMonitoring('changjiang')">
+                            <i class="fas fa-desktop"></i>
+                            进入实时监控画面
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 旺庄电信营业厅停车场 -->
+                <div class="parking-card wangzhuang-card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-building"></i>
+                            旺庄电信营业厅前停车场
+                        </h2>
+                        <div class="card-subtitle">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>位置：旺庄路电信营业厅正门前</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-content">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <i class="fas fa-video"></i>
+                                <div class="info-label">摄像头数量</div>
+                                <div class="info-value">2个</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <i class="fas fa-door-closed"></i>
+                                <div class="info-label">入口</div>
+                                <div class="info-value">1个</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <i class="fas fa-door-open"></i>
+                                <div class="info-label">出口</div>
+                                <div class="info-value">1个</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <i class="fas fa-shield-alt"></i>
+                                <div class="info-label">监控状态</div>
+                                <div class="info-value">正常运行</div>
+                            </div>
+                        </div>
+                        
+                        <div class="camera-list">
+                            <h3><i class="fas fa-camera"></i> 摄像头列表</h3>
+                            <div class="camera-items">
+                                <div class="camera-item">
+                                    <div class="camera-header">
+                                        <i class="fas fa-sign-in-alt"></i>
+                                        <span class="camera-name">入口</span>
+                                    </div>
+                                    <div class="camera-sn">09G4903100192389</div>
+                                </div>
+                                
+                                <div class="camera-item">
+                                    <div class="camera-header">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                        <span class="camera-name">出口</span>
+                                    </div>
+                                    <div class="camera-sn">09G4603100157874</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <button class="monitor-btn" onclick="showMonitoring('wangzhuang')">
+                            <i class="fas fa-desktop"></i>
+                            进入实时监控画面
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <div class="system-status">
+                <div class="status-item">
+                    <div class="status-dot"></div>
+                    <span>系统状态: 正常</span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-server"></i>
+                    <span>服务器: 在线</span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>安全等级: 高</span>
+                </div>
+                <div class="status-item">
+                    <i class="fas fa-clock"></i>
+                    <span>更新时间: <span id="update-time">--:--:--</span></span>
+                </div>
+            </div>
+            <p>停车场监控系统 &copy; 2023 | 双停车场实时监控 | 保障停车安全与秩序</p>
+        </footer>
+    </div>
+    
+    <!-- 长江俱乐部停车场监控页面 -->
+    <div id="changjiang-monitoring" class="monitoring-page changjiang-monitoring">
+        <div class="monitoring-header">
+            <div class="monitoring-header-content">
+                <button class="monitoring-back-btn" onclick="backToMain()">
+                    <i class="fas fa-arrow-left"></i>
+                    返回主页面
+                </button>
+                
+                <div style="flex: 1;">
+                    <h1 class="monitoring-h1"><i class="fas fa-car"></i> 长江俱乐部停车场监控</h1>
+                    <p class="monitoring-subtitle">实时监控停车场南北出入口状况</p>
+                    
+                    <div class="monitoring-parking-info">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>位置：长江路与黄河路交叉口</span>
+                        <i class="fas fa-video"></i>
+                        <span>摄像头：4个</span>
+                        <i class="fas fa-clock"></i>
+                        <span>更新时间：<span class="monitoring-update-time">--:--:--</span></span>
+                    </div>
+                    
+                    <!-- 自动刷新状态 -->
+                    <div class="auto-refresh-status">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>自动刷新：</span>
+                        <span class="refresh-timer" id="changjiang-refresh-timer">15:00</span>
+                        <span>秒后刷新</span>
+                    </div>
+                    
+                    <!-- 刷新控制按钮 -->
+                    <div class="refresh-controls">
+                        <button class="refresh-control-btn" onclick="toggleAutoRefresh('changjiang')">
+                            <i class="fas fa-pause"></i>
+                            <span>暂停自动刷新</span>
+                        </button>
+                        <button class="refresh-control-btn" onclick="refreshAllVideos('changjiang')">
+                            <i class="fas fa-redo"></i>
+                            <span>立即刷新所有视频</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div style="width: 100px;"></div>
+            </div>
+        </div>
+        
+        <div class="monitoring-container">
+            <div class="monitoring-grid-container" style="grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr);">
+                <!-- 北段入口 -->
+                <div class="monitoring-video-item" data-video-id="1">
+                    <div class="monitoring-video-header">
+                        <div class="monitoring-video-title">
+                            <i class="fas fa-door-closed"></i>
+                            <span>北段入口</span>
+                        </div>
+                        <div class="monitoring-serial-number">09K3800202405774</div>
+                    </div>
+                    <div class="monitoring-video-frame">
+                        <div class="monitoring-loading">
+                            <div class="monitoring-spinner"></div>
+                            <div>正在加载视频流...</div>
+                        </div>
+                        <iframe class="monitoring-iframe" src="https://ops.icecloud-car.com/video.html?sn=09K3800202405774" 
+                                title="长江俱乐部停车场北段入口摄像头"
+                                allowfullscreen></iframe>
+                    </div>
+                    <div class="monitoring-video-controls">
+                        <button class="monitoring-control-btn monitoring-refresh-btn" onclick="refreshVideo(this)">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>刷新视频</span>
+                        </button>
+                        <div class="monitoring-status-indicator">
+                            <div class="monitoring-status-dot"></div>
+                            <span>在线</span>
+                        </div>
+                        <button class="monitoring-control-btn monitoring-fullscreen-btn" onclick="toggleFullscreen(this)">
+                            <i class="fas fa-expand"></i>
+                            <span>全屏查看</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 北段出口 -->
+                <div class="monitoring-video-item" data-video-id="2">
+                    <div class="monitoring-video-header">
+                        <div class="monitoring-video-title">
+                            <i class="fas fa-door-open"></i>
+                            <span>北段出口</span>
+                        </div>
+                        <div class="monitoring-serial-number">22K4200202431926</div>
+                    </div>
+                    <div class="monitoring-video-frame">
+                        <div class="monitoring-loading">
+                            <div class="monitoring-spinner"></div>
+                            <div>正在加载视频流...</div>
+                        </div>
+                        <iframe class="monitoring-iframe" src="https://ops.icecloud-car.com/video.html?sn=22K4200202431926" 
+                                title="长江俱乐部停车场北段出口摄像头"
+                                allowfullscreen></iframe>
+                    </div>
+                    <div class="monitoring-video-controls">
+                        <button class="monitoring-control-btn monitoring-refresh-btn" onclick="refreshVideo(this)">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>刷新视频</span>
+                        </button>
+                        <div class="monitoring-status-indicator">
+                            <div class="monitoring-status-dot"></div>
+                            <span>在线</span>
+                        </div>
+                        <button class="monitoring-control-btn monitoring-fullscreen-btn" onclick="toggleFullscreen(this)">
+                            <i class="fas fa-expand"></i>
+                            <span>全屏查看</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 南段入口 -->
+                <div class="monitoring-video-item" data-video-id="3">
+                    <div class="monitoring-video-header">
+                        <div class="monitoring-video-title">
+                            <i class="fas fa-door-closed"></i>
+                            <span>南段入口</span>
+                        </div>
+                        <div class="monitoring-serial-number">22K4200202431648</div>
+                    </div>
+                    <div class="monitoring-video-frame">
+                        <div class="monitoring-loading">
+                            <div class="monitoring-spinner"></div>
+                            <div>正在加载视频流...</div>
+                        </div>
+                        <iframe class="monitoring-iframe" src="https://ops.icecloud-car.com/video.html?sn=22K4200202431648" 
+                                title="长江俱乐部停车场南段入口摄像头"
+                                allowfullscreen></iframe>
+                    </div>
+                    <div class="monitoring-video-controls">
+                        <button class="monitoring-control-btn monitoring-refresh-btn" onclick="refreshVideo(this)">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>刷新视频</span>
+                        </button>
+                        <div class="monitoring-status-indicator">
+                            <div class="monitoring-status-dot"></div>
+                            <span>在线</span>
+                        </div>
+                        <button class="monitoring-control-btn monitoring-fullscreen-btn" onclick="toggleFullscreen(this)">
+                            <i class="fas fa-expand"></i>
+                            <span>全屏查看</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 南段出口 -->
+                <div class="monitoring-video-item" data-video-id="4">
+                    <div class="monitoring-video-header">
+                        <div class="monitoring-video-title">
+                            <i class="fas fa-door-open"></i>
+                            <span>南段出口</span>
+                        </div>
+                        <div class="monitoring-serial-number">22K4200202431645</div>
+                    </div>
+                    <div class="monitoring-video-frame">
+                        <div class="monitoring-loading">
+                            <div class="monitoring-spinner"></div>
+                            <div>正在加载视频流...</div>
+                        </div>
+                        <iframe class="monitoring-iframe" src="https://ops.icecloud-car.com/video.html?sn=22K4200202431645" 
+                                title="长江俱乐部停车场南段出口摄像头"
+                                allowfullscreen></iframe>
+                    </div>
+                    <div class="monitoring-video-controls">
+                        <button class="monitoring-control-btn monitoring-refresh-btn" onclick="refreshVideo(this)">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>刷新视频</span>
+                        </button>
+                        <div class="monitoring-status-indicator">
+                            <div class="monitoring-status-dot"></div>
+                            <span>在线</span>
+                        </div>
+                        <button class="monitoring-control-btn monitoring-fullscreen-btn" onclick="toggleFullscreen(this)">
+                            <i class="fas fa-expand"></i>
+                            <span>全屏查看</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="monitoring-footer">
+            <p>长江俱乐部停车场监控系统 &copy; 2023 | 4个摄像头实时监控 | 15分钟自动刷新</p>
+        </div>
+    </div>
+    
+    <!-- 旺庄电信停车场监控页面 -->
+    <div id="wangzhuang-monitoring" class="monitoring-page wangzhuang-monitoring">
+        <div class="monitoring-header">
+            <div class="monitoring-header-content">
+                <button class="monitoring-back-btn" onclick="backToMain()">
+                    <i class="fas fa-arrow-left"></i>
+                    返回主页面
+                </button>
+                
+                <div style="flex: 1;">
+                    <h1 class="monitoring-h1"><i class="fas fa-building"></i> 旺庄电信营业厅停车场监控</h1>
+                    <p class="monitoring-subtitle">实时监控营业厅前停车场出入口状况</p>
+                    
+                    <div class="monitoring-parking-info">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>位置：旺庄路电信营业厅正门前</span>
+                        <i class="fas fa-video"></i>
+                        <span>摄像头：2个</span>
+                        <i class="fas fa-clock"></i>
+                        <span>更新时间：<span class="monitoring-update-time">--:--:--</span></span>
+                    </div>
+                    
+                    <!-- 自动刷新状态 -->
+                    <div class="auto-refresh-status">
+                        <i class="fas fa-sync-alt"></i>
+                        <span>自动刷新：</span>
+                        <span class="refresh-timer" id="wangzhuang-refresh-timer">15:00</span>
+                        <span>秒后刷新</span>
+                    </div>
+                    
+                    <!-- 刷新控制按钮 -->
+                    <div class="refresh-controls">
+                        <button class="refresh-control-btn" onclick="toggleAutoRefresh('wangzhuang')">
+                            <i class="fas fa-pause"></i>
+                            <span>暂停自动刷新</span>
+                        </button>
+                        <button class="refresh-control-btn" onclick="refreshAllVideos('wangzhuang')">
+                            <i class="fas fa-redo"></i>
+                            <span>立即刷新所有视频</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div style="width: 100px;"></div>
+            </div>
+        </div>
+        
+        <div class="monitoring-container">
+            <div class="monitoring-grid-container" style="grid-template-columns: repeat(2, 1fr);">
+                <!-- 入口 -->
+                <div class="monitoring-video-item" data-video-id="1">
+                    <div class="monitoring-video-header">
+                        <div class="monitoring-video-title">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>入口</span>
+                        </div>
+                        <div class="monitoring-serial-number">09G4903100192389</div>
+                    </div>
+                    <div class="monitoring-video-frame">
+                        <div class="monitoring-loading">
+                            <div class="monitoring-spinner"></div>
+                            <div>正在加载视频流...</div>
+                        </div>
+                        <iframe class="monitoring-iframe" src="https://ops.icecloud-car.com/video.html?sn=09G4903100192389" 
+                                title="旺庄电信营业厅停车场入口摄像头"
+                                allowfullscreen></iframe>
+                    </div>
+                    <div class="monitoring-video-controls">
+                        <button class="monitoring-control-btn monitoring-refresh-btn" onclick="refreshVideo(this)">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>刷新视频</span>
+                        </button>
+                        <div class="monitoring-status-indicator">
+                            <div class="monitoring-status-dot"></div>
+                            <span>在线</span>
+                        </div>
+                        <button class="monitoring-control-btn monitoring-fullscreen-btn" onclick="toggleFullscreen(this)">
+                            <i class="fas fa-expand"></i>
+                            <span>全屏查看</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 出口 -->
+                <div class="monitoring-video-item" data-video-id="2">
+                    <div class="monitoring-video-header">
+                        <div class="monitoring-video-title">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>出口</span>
+                        </div>
+                        <div class="monitoring-serial-number">09G4603100157874</div>
+                    </div>
+                    <div class="monitoring-video-frame">
+                        <div class="monitoring-loading">
+                            <div class="monitoring-spinner"></div>
+                            <div>正在加载视频流...</div>
+                        </div>
+                        <iframe class="monitoring-iframe" src="https://ops.icecloud-car.com/video.html?sn=09G4603100157874" 
+                                title="旺庄电信营业厅停车场出口摄像头"
+                                allowfullscreen></iframe>
+                    </div>
+                    <div class="monitoring-video-controls">
+                        <button class="monitoring-control-btn monitoring-refresh-btn" onclick="refreshVideo(this)">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>刷新视频</span>
+                        </button>
+                        <div class="monitoring-status-indicator">
+                            <div class="monitoring-status-dot"></div>
+                            <span>在线</span>
+                        </div>
+                        <button class="monitoring-control-btn monitoring-fullscreen-btn" onclick="toggleFullscreen(this)">
+                            <i class="fas fa-expand"></i>
+                            <span>全屏查看</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="monitoring-footer">
+            <p>旺庄电信营业厅停车场监控系统 &copy; 2023 | 2个摄像头实时监控 | 15分钟自动刷新</p>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let autoRefreshIntervals = {
+            'changjiang': null,
+            'wangzhuang': null
+        };
+        
+        let refreshTimers = {
+            'changjiang': 15 * 60, // 15分钟 = 900秒
+            'wangzhuang': 15 * 60
+        };
+        
+        let isAutoRefreshEnabled = {
+            'changjiang': true,
+            'wangzhuang': true
+        };
+        
+        let currentFullscreenVideo = null;
+        
+        // 更新时间显示
+        function updateTime() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            });
+            const timeStr = now.toLocaleTimeString('zh-CN');
+            document.getElementById('update-time').textContent = `${dateStr} ${timeStr}`;
+            
+            // 更新所有监控页面的时间
+            document.querySelectorAll('.monitoring-update-time').forEach(el => {
+                el.textContent = timeStr;
+            });
+        }
+        
+        // 初始更新时间
+        updateTime();
+        // 每秒更新
+        setInterval(updateTime, 1000);
+        
+        // 显示监控页面
+        function showMonitoring(parkingType) {
+            // 隐藏主页面
+            document.getElementById('main-page').style.display = 'none';
+            
+            // 显示对应的监控页面
+            if (parkingType === 'changjiang') {
+                document.getElementById('changjiang-monitoring').style.display = 'flex';
+                startAutoRefresh('changjiang');
+            } else if (parkingType === 'wangzhuang') {
+                document.getElementById('wangzhuang-monitoring').style.display = 'flex';
+                startAutoRefresh('wangzhuang');
+            }
+            
+            // 初始化视频加载事件
+            initVideoLoadEvents();
+        }
+        
+        // 返回主页面
+        function backToMain() {
+            // 停止所有自动刷新
+            stopAutoRefresh('changjiang');
+            stopAutoRefresh('wangzhuang');
+            
+            // 隐藏所有监控页面
+            document.getElementById('changjiang-monitoring').style.display = 'none';
+            document.getElementById('wangzhuang-monitoring').style.display = 'none';
+            
+            // 显示主页面
+            document.getElementById('main-page').style.display = 'flex';
+            
+            // 退出所有全屏
+            exitAllFullscreen();
+        }
+        
+        // 启动自动刷新
+        function startAutoRefresh(parkingType) {
+            // 如果已经启用，先停止
+            if (autoRefreshIntervals[parkingType]) {
+                clearInterval(autoRefreshIntervals[parkingType]);
+            }
+            
+            // 重置计时器
+            refreshTimers[parkingType] = 15 * 60;
+            updateRefreshTimerDisplay(parkingType);
+            
+            // 启动新的计时器
+            autoRefreshIntervals[parkingType] = setInterval(() => {
+                if (isAutoRefreshEnabled[parkingType]) {
+                    refreshTimers[parkingType]--;
+                    updateRefreshTimerDisplay(parkingType);
+                    
+                    if (refreshTimers[parkingType] <= 0) {
+                        // 刷新所有视频
+                        refreshAllVideos(parkingType);
+                        // 重置计时器
+                        refreshTimers[parkingType] = 15 * 60;
+                        updateRefreshTimerDisplay(parkingType);
+                    }
+                }
+            }, 1000);
+        }
+        
+        // 停止自动刷新
+        function stopAutoRefresh(parkingType) {
+            if (autoRefreshIntervals[parkingType]) {
+                clearInterval(autoRefreshIntervals[parkingType]);
+                autoRefreshIntervals[parkingType] = null;
+            }
+        }
+        
+        // 更新刷新计时器显示
+        function updateRefreshTimerDisplay(parkingType) {
+            const timerElement = document.getElementById(`${parkingType}-refresh-timer`);
+            if (timerElement) {
+                const minutes = Math.floor(refreshTimers[parkingType] / 60);
+                const seconds = refreshTimers[parkingType] % 60;
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        // 切换自动刷新状态
+        function toggleAutoRefresh(parkingType) {
+            isAutoRefreshEnabled[parkingType] = !isAutoRefreshEnabled[parkingType];
+            
+            const button = document.querySelector(`#${parkingType}-monitoring .refresh-control-btn`);
+            if (button) {
+                if (isAutoRefreshEnabled[parkingType]) {
+                    button.innerHTML = '<i class="fas fa-pause"></i> <span>暂停自动刷新</span>';
+                    button.style.backgroundColor = 'rgba(52, 152, 219, 0.7)';
+                } else {
+                    button.innerHTML = '<i class="fas fa-play"></i> <span>启动自动刷新</span>';
+                    button.style.backgroundColor = 'rgba(46, 204, 113, 0.7)';
+                }
+            }
+        }
+        
+        // 刷新单个视频
+        function refreshVideo(button) {
+            const videoItem = button.closest('.monitoring-video-item');
+            const iframe = videoItem.querySelector('.monitoring-iframe');
+            const loadingElement = videoItem.querySelector('.monitoring-loading');
+            
+            // 显示加载动画
+            if (loadingElement) {
+                loadingElement.style.display = 'flex';
+                loadingElement.innerHTML = `
+                    <div class="monitoring-spinner"></div>
+                    <div>正在刷新视频流...</div>
+                `;
+            }
+            
+            // 重新加载iframe
+            const originalSrc = iframe.src;
+            iframe.src = '';
+            setTimeout(() => {
+                iframe.src = originalSrc;
+            }, 100);
+            
+            // 更新按钮状态
+            button.innerHTML = '<i class="fas fa-check"></i> <span>已刷新</span>';
+            button.style.backgroundColor = '#4CAF50';
+            
+            setTimeout(() => {
+                button.innerHTML = '<i class="fas fa-sync-alt"></i> <span>刷新视频</span>';
+                button.style.backgroundColor = '';
+            }, 2000);
+        }
+        
+        // 刷新所有视频
+        function refreshAllVideos(parkingType) {
+            const monitoringPage = document.getElementById(`${parkingType}-monitoring`);
+            if (!monitoringPage) return;
+            
+            const refreshButtons = monitoringPage.querySelectorAll('.monitoring-refresh-btn');
+            
+            // 显示刷新提示
+            showRefreshNotification(parkingType);
+            
+            // 依次刷新每个视频
+            refreshButtons.forEach((button, index) => {
+                setTimeout(() => {
+                    refreshVideo(button);
+                }, index * 500); // 每隔0.5秒刷新一个，避免同时刷新造成卡顿
+            });
+        }
+        
+        // 显示刷新通知
+        function showRefreshNotification(parkingType) {
+            const monitoringPage = document.getElementById(`${parkingType}-monitoring`);
+            const header = monitoringPage.querySelector('.monitoring-header');
+            
+            // 创建通知元素
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(to right, #3498db, #2980b9);
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                z-index: 3000;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                animation: slideIn 0.5s ease;
+            `;
+            
+            notification.innerHTML = `
+                <i class="fas fa-sync-alt fa-spin"></i>
+                <span>正在自动刷新所有视频...</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // 3秒后移除通知
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.5s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 500);
+            }, 3000);
+        }
+        
+        // 全屏查看
+        function toggleFullscreen(button) {
+            const videoItem = button.closest('.monitoring-video-item');
+            
+            if (!videoItem.classList.contains('fullscreen')) {
+                // 进入全屏模式
+                enterFullscreen(videoItem);
+                button.innerHTML = '<i class="fas fa-compress"></i> <span>退出全屏</span>';
+            } else {
+                // 退出全屏模式
+                exitFullscreen();
+                button.innerHTML = '<i class="fas fa-expand"></i> <span>全屏查看</span>';
+            }
+        }
+        
+        function enterFullscreen(videoItem) {
+            if (currentFullscreenVideo) {
+                exitFullscreen();
+            }
+            
+            videoItem.classList.add('fullscreen');
+            currentFullscreenVideo = videoItem;
+            
+            // 调整样式
+            videoItem.style.position = 'fixed';
+            videoItem.style.top = '0';
+            videoItem.style.left = '0';
+            videoItem.style.width = '100vw';
+            videoItem.style.height = '100vh';
+            videoItem.style.zIndex = '2000';
+            videoItem.style.borderRadius = '0';
+            videoItem.style.margin = '0';
+            
+            // 调整iframe高度
+            const videoFrame = videoItem.querySelector('.monitoring-video-frame');
+            videoFrame.style.height = 'calc(100vh - 120px)';
+        }
+        
+        function exitFullscreen() {
+            if (currentFullscreenVideo) {
+                currentFullscreenVideo.classList.remove('fullscreen');
+                currentFullscreenVideo.style.position = '';
+                currentFullscreenVideo.style.top = '';
+                currentFullscreenVideo.style.left = '';
+                currentFullscreenVideo.style.width = '';
+                currentFullscreenVideo.style.height = '';
+                currentFullscreenVideo.style.zIndex = '';
+                currentFullscreenVideo.style.borderRadius = '';
+                currentFullscreenVideo.style.margin = '';
+                
+                const videoFrame = currentFullscreenVideo.querySelector('.monitoring-video-frame');
+                videoFrame.style.height = '';
+                
+                currentFullscreenVideo = null;
+            }
+        }
+        
+        function exitAllFullscreen() {
+            document.querySelectorAll('.monitoring-video-item.fullscreen').forEach(item => {
+                item.classList.remove('fullscreen');
+                item.style.position = '';
+                item.style.top = '';
+                item.style.left = '';
+                item.style.width = '';
+                item.style.height = '';
+                item.style.zIndex = '';
+                item.style.borderRadius = '';
+                item.style.margin = '';
+                
+                const videoFrame = item.querySelector('.monitoring-video-frame');
+                if (videoFrame) {
+                    videoFrame.style.height = '';
+                }
+                
+                const fullscreenBtn = item.querySelector('.monitoring-fullscreen-btn');
+                if (fullscreenBtn) {
+                    fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i> <span>全屏查看</span>';
+                }
+            });
+            currentFullscreenVideo = null;
+        }
+        
+        // 初始化视频加载事件
+        function initVideoLoadEvents() {
+            const iframes = document.querySelectorAll('.monitoring-iframe');
+            iframes.forEach(iframe => {
+                iframe.addEventListener('load', function() {
+                    const loadingElement = this.parentElement.querySelector('.monitoring-loading');
+                    if (loadingElement) {
+                        loadingElement.style.display = 'none';
+                    }
+                });
+                
+                // 设置加载超时处理
+                setTimeout(() => {
+                    const loadingElement = iframe.parentElement.querySelector('.monitoring-loading');
+                    if (loadingElement && loadingElement.style.display !== 'none') {
+                        loadingElement.innerHTML = `
+                            <div style="color: #ff9800; font-size: 2rem; margin-bottom: 10px;">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div>视频加载超时</div>
+                        `;
+                    }
+                }, 10000);
+            });
+        }
+        
+        // 页面加载完成
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化视频加载事件
+            initVideoLoadEvents();
+            
+            // 添加CSS动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+                
+                @keyframes slideOut {
+                    from {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                    to {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // 添加键盘快捷键
+            document.addEventListener('keydown', function(event) {
+                // ESC键返回主页面或退出全屏
+                if (event.key === 'Escape') {
+                    if (currentFullscreenVideo) {
+                        exitFullscreen();
+                        const fullscreenBtn = currentFullscreenVideo.querySelector('.monitoring-fullscreen-btn');
+                        if (fullscreenBtn) {
+                            fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i> <span>全屏查看</span>';
+                        }
+                    } else if (document.getElementById('changjiang-monitoring').style.display === 'flex' || 
+                               document.getElementById('wangzhuang-monitoring').style.display === 'flex') {
+                        backToMain();
+                    }
+                }
+                
+                // 主页面时，数字键1和2进入对应停车场
+                if (document.getElementById('main-page').style.display !== 'none') {
+                    if (event.key === '1') {
+                        showMonitoring('changjiang');
+                    } else if (event.key === '2') {
+                        showMonitoring('wangzhuang');
+                    }
+                }
+                
+                // 监控页面时，数字键切换全屏
+                if (document.getElementById('changjiang-monitoring').style.display === 'flex') {
+                    if (event.key >= '1' && event.key <= '4') {
+                        const videoItems = document.querySelectorAll('#changjiang-monitoring .monitoring-video-item');
+                        const index = parseInt(event.key) - 1;
+                        if (videoItems[index]) {
+                            const fullscreenBtn = videoItems[index].querySelector('.monitoring-fullscreen-btn');
+                            if (fullscreenBtn) {
+                                toggleFullscreen(fullscreenBtn);
+                            }
+                        }
+                    }
+                } else if (document.getElementById('wangzhuang-monitoring').style.display === 'flex') {
+                    if (event.key >= '1' && event.key <= '2') {
+                        const videoItems = document.querySelectorAll('#wangzhuang-monitoring .monitoring-video-item');
+                        const index = parseInt(event.key) - 1;
+                        if (videoItems[index]) {
+                            const fullscreenBtn = videoItems[index].querySelector('.monitoring-fullscreen-btn');
+                            if (fullscreenBtn) {
+                                toggleFullscreen(fullscreenBtn);
+                            }
+                        }
+                    }
+                }
+                
+                // 空格键暂停/启动自动刷新
+                if (event.key === ' ' && !event.target.matches('input, textarea')) {
+                    event.preventDefault();
+                    if (document.getElementById('changjiang-monitoring').style.display === 'flex') {
+                        toggleAutoRefresh('changjiang');
+                    } else if (document.getElementById('wangzhuang-monitoring').style.display === 'flex') {
+                        toggleAutoRefresh('wangzhuang');
+                    }
+                }
+                
+                // R键刷新所有视频
+                if (event.key === 'r' || event.key === 'R') {
+                    if (document.getElementById('changjiang-monitoring').style.display === 'flex') {
+                        refreshAllVideos('changjiang');
+                    } else if (document.getElementById('wangzhuang-monitoring').style.display === 'flex') {
+                        refreshAllVideos('wangzhuang');
+                    }
+                }
+            });
+            
+            // 显示键盘快捷键提示
+            console.log('键盘快捷键:');
+            console.log('主页面:');
+            console.log('  1 - 进入长江俱乐部停车场监控');
+            console.log('  2 - 进入旺庄电信停车场监控');
+            console.log('监控页面:');
+            console.log('  1-4 (长江) / 1-2 (旺庄) - 切换对应摄像头全屏');
+            console.log('  ESC - 退出全屏或返回主页面');
+            console.log('  空格键 - 暂停/启动自动刷新');
+            console.log('  R键 - 立即刷新所有视频');
+        });
+    </script>
+</body>
+</html>
